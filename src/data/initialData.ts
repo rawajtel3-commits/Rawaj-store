@@ -702,7 +702,7 @@ export const INITIAL_ADMIN_STATS: AdminStats = {
 
 export const INITIAL_STORE_SETTINGS: StoreSettings = {
   storeName: 'متجر رواج | Rawaj Store',
-  logoUrl: '/src/assets/images/rawaj_logo_1785437215576.jpg',
+  logoUrl: '/pwa-512x512.png',
   storeCurrency: 'ر.س',
   activeCurrency: 'SAR',
   yerExchangeRate: 670,
