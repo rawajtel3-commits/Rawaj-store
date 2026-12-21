@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { collection, onSnapshot } from 'firebase/firestore';
+import { ensureFirebaseInitialized } from './firebase';
 import { 
   Sparkles, 
   MessageSquareText, 
@@ -188,6 +190,40 @@ function AppContent() {
 
   // Application Data States
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  useEffect(() => {
+  let unsubscribe: (() => void) | undefined;
+
+  ensureFirebaseInitialized()
+    .then(({ db }) => {
+      const q = collection(db, 'products');
+      unsubscribe = onSnapshot(q, (snapshot) => {
+        const firestoreProducts: Product[] = snapshot.docs.map((doc) => {
+          const data = doc.data() as Record<string, any>;
+          return {
+            ...data,
+            id: doc.id,
+            name: data.name || '',
+            price: Number(data.price) || 0,
+            description: data.description || '',
+            category: data.category || 'الكل',
+            image: data.image|| data.imageUrl || '',
+            imageUrl: data.imageUrl || data.image||'',
+            stock: typeof data.stock === 'number' ? data.stock : 10,
+          } as Product;
+        });
+        if (firestoreProducts.length > 0) {
+          setProducts([...firestoreProducts, ...INITIAL_PRODUCTS]);
+        }
+      });
+    })
+    .catch((err) => {
+      console.error('Error loading products from Firestore:', err);
+    });
+
+  return () => {
+    if (unsubscribe) unsubscribe();
+  };
+}, []);
   const [amazonProductsRegistry, setAmazonProductsRegistry] = useState<Product[]>([]);
   const allResolvableProducts = useMemo(
     () => [...products, ...amazonProductsRegistry],
